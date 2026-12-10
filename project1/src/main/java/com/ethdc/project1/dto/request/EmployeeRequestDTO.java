@@ -3,6 +3,7 @@ package com.ethdc.project1.dto.request;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+import com.ethdc.project1.utils.common.Status;
 import jakarta.validation.constraints.*;
 import lombok.*;
 
@@ -22,7 +23,7 @@ public class EmployeeRequestDTO {
     @Size(max = 100)
     private String lastName;
 
-
+private Status status;
 
     // Getters and Setters
 }

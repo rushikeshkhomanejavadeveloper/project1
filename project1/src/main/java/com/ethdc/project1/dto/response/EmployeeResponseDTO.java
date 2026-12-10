@@ -1,5 +1,6 @@
 package com.ethdc.project1.dto.response;
 
+import com.ethdc.project1.utils.common.Status;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -20,6 +21,7 @@ public class EmployeeResponseDTO {
 
     private String lastName;
 
+    private Status status;
 
     // Getters and Setters
 }

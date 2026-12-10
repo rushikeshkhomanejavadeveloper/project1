@@ -2,11 +2,17 @@ package com.ethdc.project1.service;
 
 import com.ethdc.project1.dto.request.EmployeeRequestDTO;
 import com.ethdc.project1.dto.response.EmployeeResponseDTO;
+import com.ethdc.project1.dto.response.PageableResponse;
 import com.ethdc.project1.entity.Employee;
 import com.ethdc.project1.repository.EmployeeRepository;
+import com.ethdc.project1.utils.common.Status;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -24,19 +30,38 @@ public class EmployeeServiceImpl implements EmployeeService{
     private final ModelMapper modelMapper;
 
     @Override
-    public List<EmployeeResponseDTO> getEmployee(){
+    public PageableResponse<EmployeeResponseDTO> getEmployee(
+            int pageNumber,int pageSize,String sortBy,String sortDir
+    ){
 
-      List<Employee> listOfEmployees= employeeRepository.findAll();
+        Sort sort = sortDir.equalsIgnoreCase("desc")
+                ? Sort.by(sortBy).descending()
+                : Sort.by(sortBy).ascending();
 
-      List<EmployeeResponseDTO> listEmployeeDTO=listOfEmployees.stream()
+        Pageable pageable = PageRequest.of(pageNumber-1, pageSize, sort);
+        Page<Employee> page = employeeRepository.findAll(pageable);
+
+
+
+
+
+      List<EmployeeResponseDTO> listEmployeeDTO=page.getContent()
+              .stream()
                       .map(employee -> modelMapper.map(
                               employee,EmployeeResponseDTO.class
                       ))
               .collect(Collectors.toList())
               ;
+        PageableResponse<EmployeeResponseDTO> response = new PageableResponse<>();
+        response.setContent(listEmployeeDTO);
+        response.setPageNumber(page.getNumber());
+        response.setPageSize(page.getSize());
+        response.setTotalElements(page.getTotalElements());
+        response.setTotalPages(page.getTotalPages());
+        response.setLastPage(page.isLast());
 
 
-        return listEmployeeDTO;
+        return response;
     }
     @Override
     public EmployeeResponseDTO createEmployee(EmployeeRequestDTO employeeRequestDTO){
@@ -67,6 +92,16 @@ public class EmployeeServiceImpl implements EmployeeService{
         EmployeeResponseDTO employeeDTO=modelMapper.map(employee,EmployeeResponseDTO.class);
 
 
+        return employeeDTO;
+    }
+    @Override
+    public EmployeeResponseDTO removeEmployee(String employeeId){
+
+        Employee employee=employeeRepository.findById(employeeId).orElseThrow(()->new RuntimeException("Resource not found"));
+
+        employee.setStatus(Status.INVALID);
+        Employee updatedEmployee= employeeRepository.save(employee);
+        EmployeeResponseDTO employeeDTO=modelMapper.map(updatedEmployee,EmployeeResponseDTO.class);
         return employeeDTO;
     }
 }

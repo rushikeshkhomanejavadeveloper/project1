@@ -6,6 +6,7 @@ import com.ethdc.project1.dto.response.PageableResponse;
 import com.ethdc.project1.entity.Employee;
 import com.ethdc.project1.repository.EmployeeRepository;
 import com.ethdc.project1.utils.common.Status;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
@@ -26,7 +27,7 @@ import java.util.stream.Collectors;
 public class EmployeeServiceImpl implements EmployeeService{
 
     private final EmployeeRepository employeeRepository;
-
+    private final EntityManager entityManager;
     private final ModelMapper modelMapper;
 
     @Override
@@ -104,4 +105,6 @@ public class EmployeeServiceImpl implements EmployeeService{
         EmployeeResponseDTO employeeDTO=modelMapper.map(updatedEmployee,EmployeeResponseDTO.class);
         return employeeDTO;
     }
+
+
 }
